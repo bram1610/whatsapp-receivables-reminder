@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.exe
+*.pdb
+*.dll
+*.config
+.DS_Store
+Thumbs.db
