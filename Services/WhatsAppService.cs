@@ -1,8 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.Net.Http;
+using System.Net;
 using System.Text;
-using System.Threading.Tasks;
 using WhatsAppReminder.Models;
 
 namespace WhatsAppReminder.Services
@@ -18,7 +17,7 @@ namespace WhatsAppReminder.Services
             _apiUrl = apiUrl;
         }
 
-        public async Task<bool> SendReminderAsync(OutstandingReceivable receivable)
+        public bool SendReminder(OutstandingReceivable receivable)
         {
             try
             {
@@ -28,7 +27,7 @@ namespace WhatsAppReminder.Services
                 }
 
                 string message = FormatReminderMessage(receivable);
-                return await SendMessageAsync(receivable.NoWhatsApp, message);
+                return SendMessage(receivable.NoWhatsApp, message);
             }
             catch (Exception ex)
             {
@@ -54,25 +53,20 @@ Terima kasih atas perhatian Anda.
 Untuk pertanyaan, silahkan hubungi tim accounting kami.";
         }
 
-        private async Task<bool> SendMessageAsync(string phoneNumber, string message)
+        private bool SendMessage(string phoneNumber, string message)
         {
             try
             {
-                using (HttpClient client = new HttpClient())
+                // Implementasi menggunakan WebClient (kompatibel dengan .NET 4.5)
+                using (WebClient client = new WebClient())
                 {
-                    // Implementasi berbeda tergantung provider WhatsApp
-                    // Opsi 1: Twilio
-                    // Opsi 2: WhatsApp Business API
-                    // Opsi 3: Selenium (WhatsApp Web)
-
-                    var content = new StringContent(
-                        $"phone={CleanPhoneNumber(phoneNumber)}&message={Uri.EscapeDataString(message)}&apikey={_apiKey}",
-                        Encoding.UTF8,
-                        "application/x-www-form-urlencoded"
-                    );
-
-                    var response = await client.PostAsync(_apiUrl, content);
-                    return response.IsSuccessStatusCode;
+                    string cleanedPhone = CleanPhoneNumber(phoneNumber);
+                    string postData = $"phone={cleanedPhone}&message={Uri.EscapeDataString(message)}&apikey={_apiKey}";
+                    
+                    client.Headers[HttpRequestHeader.ContentType] = "application/x-www-form-urlencoded";
+                    string result = client.UploadString(_apiUrl, postData);
+                    
+                    return !string.IsNullOrEmpty(result);
                 }
             }
             catch (Exception ex)
